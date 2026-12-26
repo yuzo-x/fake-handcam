@@ -104,10 +104,6 @@ export function buildKeyboard(style) {
   for (const k of Object.values(keys)) { const px = (k.x + 15.6) * 40, py = (k.z + 6.05 - .35) * 40, gr = lx.createRadialGradient(px, py, 0, px, py, 62); const q = style.ledArt ? `hsla(${(k.x + 15.5) / 31 * 300},100%,55%,` : 'rgba(255,255,255,'; gr.addColorStop(0, q + '.9)'); gr.addColorStop(1, q + '0)'); lx.fillStyle = gr; lx.fillRect(px - 62, py - 62, 124, 124); }
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(31.2, 12.1), new THREE.MeshStandardMaterial({ color: style.plate, roughness: .7, emissive: style.under, emissiveMap: tex(lc), emissiveIntensity: style.underPower }));
   plate.rotation.x = -Math.PI / 2; plate.position.y = 1.95; plate.receiveShadow = true; group.add(plate);
-  for (const s of [-1, 1]) { // seitliche Lichtleisten
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(.12, .25, D * .82), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: style.under, emissiveIntensity: style.barPower }));
-    bar.position.set(s * (W / 2), 1.7, 0); group.add(bar);
-  }
   // Drehknopf
   const kg = new THREE.CylinderGeometry(.92, .95, 1.5, 72, 1), p = kg.attributes.position;
   for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getZ(i)); if (r > .5 && i % 2) { p.setX(i, p.getX(i) * .975); p.setZ(i, p.getZ(i) * .975); } }

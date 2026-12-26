@@ -24,9 +24,9 @@ $('#try').onclick = async () => {
   for (let i = 0; i < 150 && !f.contentWindow?.handcam; i++) { await new Promise(r => setTimeout(r, 100)); if (!stop || !f.isConnected) return; }
   const cam = f.contentWindow?.handcam; if (!cam) { stop(); $('#live').textContent = 'The live hands need WebGL, which this browser doesn’t offer.'; return; }
   $('#live').textContent = 'Press any key or move your mouse'; $('#shot').style.visibility = 'hidden';
-  const send = m => cam.input(m), down = new Set(), up = () => { for (const k of down) send({ k, d: 0 }); down.clear(); };
+  const send = m => cam.input(m), down = new Set(), held = new Set(), up = () => { for (const k of down) send({ k, d: 0 }); down.clear(); for (const b of held) send({ b, d: 0 }); held.clear(); };
   on(window, 'keydown', e => { if (e.key === 'Escape') return stop(); const k = keyName(e.code); if (!k || e.metaKey || (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight')) return; e.preventDefault(); if (!down.has(k)) { down.add(k); send({ k, d: 1 }); } });
   on(window, 'keyup', e => { const k = keyName(e.code); if (k && down.delete(k)) send({ k, d: 0 }); }); on(window, 'blur', up);
   on(window, 'mousemove', e => send({ m: [e.movementX, e.movementY, 0] }));
-  for (const [e, d] of [['mousedown', 1], ['mouseup', 0]]) on(window, e, x => { const b = ['L', 'M', 'R'][x.button]; if (b) send({ b, d }); });
+  for (const [e, d] of [['mousedown', 1], ['mouseup', 0]]) on(window, e, x => { const b = ['L', 'M', 'R'][x.button]; if (b) { held[d ? 'add' : 'delete'](b); send({ b, d }); } });
 };

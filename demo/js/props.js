@@ -43,7 +43,7 @@ export function buildMouse(style, ownLogo = false) {
   if (style.mouseArt === true) x.drawImage(padArt(style), 1060, style.mouseY ?? 150, 400, 676, 0, 0, 740, 1250); // gleiches Muster wie das Pad
   y.fillStyle = '#fff'; y.fillRect(0, 0, 740, 1250);
   for (const [q, col] of [[x, style.seam], [y, '#000']]) {
-    q.strokeStyle = q.fillStyle = col; q.lineCap = q.lineJoin = 'round'; q.lineWidth = 6;
+    q.strokeStyle = q.fillStyle = col; q.lineCap = q.lineJoin = 'round'; q.lineWidth = q === x ? 7 : 11;
     q.beginPath(); q.moveTo(370, 0); q.lineTo(370, 150); q.stroke(); // Spalt vor dem Mausrad
     q.beginPath(); q.roundRect(328, 128, 84, 230, 42); q.fill(); // Radschacht
     for (const m of [-1, 1]) { // Steg hinter dem Rad, dann Tastenkante nach außen
@@ -59,7 +59,7 @@ export function buildMouse(style, ownLogo = false) {
   };
   paint(style);
   const T = (k, srgb) => { const t = new THREE.CanvasTexture(k); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
-  const skin = T(c, 1), mat = new THREE.MeshPhysicalMaterial({ map: skin, bumpMap: T(b), bumpScale: 1.5, roughness: .5, specularIntensity: .7, side: THREE.DoubleSide });
+  const skin = T(c, 1), mat = new THREE.MeshPhysicalMaterial({ map: skin, bumpMap: T(b), bumpScale: .9, roughness: .5, specularIntensity: .7, side: THREE.DoubleSide, shadowSide: THREE.BackSide }); // Schatten von innen: sonst wirft die nicht gedrückte Form Schatten auf die gedrückte Taste
   const click = { value: new THREE.Vector2() };
   mat.onBeforeCompile = s => {
     s.uniforms.uClick = click;
@@ -100,11 +100,15 @@ export function buildDesk(style) {
   const top = canvasTex(PW * S, PD * S, (x, w, h) => {
     x.fillStyle = style.pad; x.fillRect(0, 0, w, h);
     if (style.draw) x.drawImage(padArt(style), 0, 0);
+    x.fillStyle = 'rgba(128,124,130,.055)'; x.fillRect(0, 0, w, h); // Stoffdruck: nie ganz schwarz und nie ganz satt
     // benutzter Stoff: glatter geriebene Mausfläche, ein paar Fussel
     for (const [cx, cy, r, a] of [[.77, .55, 330, .05], [.33, .8, 260, .035], [.5, .3, 500, .02]]) { const gr = x.createRadialGradient(w * cx, h * cy, 0, w * cx, h * cy, r); gr.addColorStop(0, `rgba(205,200,215,${a})`); gr.addColorStop(1, 'rgba(205,200,215,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); }
     for (let i = 0; i < 22; i++) { const a = rnd() * 6.3, l = 1 + rnd() * 3.5, px = rnd() * w, py = rnd() * h; x.strokeStyle = `rgba(200,195,205,${.05 + rnd() * .1})`; x.lineWidth = .8 + rnd(); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a) * l, py + Math.sin(a) * l, px + Math.cos(a + 1) * l * 1.4, py + Math.sin(a + 1) * l * 1.4); x.stroke(); }
-    const im = x.getImageData(0, 0, w, h), d = im.data;
-    for (let i = 0; i < d.length; i += 4) { const k = (Math.random() - .5) * 7; d[i] += k; d[i + 1] += k; d[i + 2] += k; }
+    for (let i = 0; i < 70; i++) { const px = rnd() * w, py = rnd() * h, r = .7 + rnd() * rnd() * 2; x.fillStyle = rnd() > .4 ? `rgba(215,208,200,${.1 + rnd() * .2})` : `rgba(20,16,14,${.12 + rnd() * .2})`; x.beginPath(); x.ellipse(px, py, r, r * (.5 + rnd() * .5), rnd() * 3, 0, 7); x.fill(); } // Krümel
+    for (let i = 0; i < 4; i++) { const px = w * (.08 + rnd() * .84), py = h * (.15 + rnd() * .7), a = rnd() * 6.3, l = 22 + rnd() * 40, k = (rnd() - .5) * 2.4; x.strokeStyle = `rgba(${rnd() > .5 ? '190,180,170' : '40,30,24'},${.16 + rnd() * .14})`; x.lineWidth = 1; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px + Math.cos(a) * l * .4, py + Math.sin(a) * l * .4, px + Math.cos(a + k * .5) * l * .8, py + Math.sin(a + k * .5) * l * .8, px + Math.cos(a + k) * l, py + Math.sin(a + k) * l); x.stroke(); } // Haare
+    const im = x.getImageData(0, 0, w, h), d = im.data, wav = (i, j) => Math.sin(i * .0061 + Math.sin(j * .0083) * 1.7) * Math.sin(j * .0097 + Math.sin(i * .0047 + 2) * 1.5) * .022 + Math.sin(i * .017 + j * .006 + 1) * .008;
+    const row = new Float32Array(w);
+    for (let i = 0; i < d.length; i += 4) { const X = (i >> 2) % w; if (!X) { const Y = (i >> 2) / w; for (let q = 0; q < w; q++) row[q] = 1 + wav(q, Y); } const f = row[X]; d[i] *= f; d[i + 1] *= f; d[i + 2] *= f; const k = (Math.random() - .5) * 7; d[i] += k; d[i + 1] += k; d[i + 2] += k; }
     x.putImageData(im, 0, 0);
     x.strokeStyle = style.stitch; x.lineWidth = 9; x.setLineDash([5, 3]); x.strokeRect(5, 5, w - 10, h - 10);
   });

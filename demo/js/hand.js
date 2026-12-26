@@ -3,15 +3,13 @@ import * as THREE from '../lib/three.module.min.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 export async function loadHandData() {
-  const [meta, buf, skin] = await Promise.all([
+  const [meta, buf] = await Promise.all([
     fetch('assets/hand.json').then(r => r.json()),
     fetch('assets/hand.bin').then(r => r.arrayBuffer()),
-    new THREE.TextureLoader().loadAsync('assets/skin.jpg'),
   ]);
-  skin.colorSpace = THREE.SRGBColorSpace; skin.anisotropy = 8;
   const n = meta.verts; let o = 0;
   const f = c => { const a = new Float32Array(buf, o, c); o += c * 4; return a; };
-  const d = { bones: meta.bones, skin, pos: f(n * 3), nor: f(n * 3), uv: f(n * 2), sw: f(n * 4) };
+  const d = { bones: meta.bones, pos: f(n * 3), nor: f(n * 3), uv: f(n * 2), sw: f(n * 4) };
   d.idx = new Uint32Array(buf, o, meta.indices); o += meta.indices * 4;
   d.si = new Uint8Array(buf, o, n * 4);
   return d;
@@ -20,7 +18,8 @@ export async function loadHandData() {
 export function skinMaterial([col, det], dark = 0) {
   const m = new THREE.MeshPhysicalMaterial({
     map: col, roughness: 1, roughnessMap: det, bumpMap: det, bumpScale: 1,
-    specularIntensity: .6, envMapIntensity: .8,
+    specularIntensity: .62, envMapIntensity: .8,
+    clearcoat: .11 * (1 - .5 * dark), clearcoatRoughness: .36, // dünner Hautfilm: leichter Glanz auf Knöcheln und Fingern
   });
   // Weiches Licht, das wie bei echter Haut rötlich in den Schatten ausläuft.
   m.onBeforeCompile = s => {
@@ -43,6 +42,17 @@ export function skinMaterial([col, det], dark = 0) {
   return m;
 }
 
+// Das Modell hat ein sehr schmales Handgelenk: Unterarm und Gelenk weich verbreitern
+function widenWrist(data, pos, m) {
+  const h = n => { const a = data.bones.find(b => b.name === n).head; return V(a[0] * m, a[1], a[2]); };
+  const w = h('wrist'), z = h('finger2-1').add(h('finger3-1')).multiplyScalar(.5).sub(w).normalize().negate(), x = h('finger5-1').sub(h('finger2-1')); x.addScaledVector(z, -x.dot(z)).normalize();
+  const y = z.clone().cross(x), v = V();
+  for (let i = 0; i < pos.length; i += 3) {
+    v.set(pos[i], pos[i + 1], pos[i + 2]).sub(w); const k = THREE.MathUtils.smoothstep(v.dot(z), -2.2, 1.6), a = v.dot(x) * .17 * k, b = v.dot(y) * .06 * k;
+    pos[i] += x.x * a + y.x * b; pos[i + 1] += x.y * a + y.y * b; pos[i + 2] += x.z * a + y.z * b;
+  }
+}
+
 const FINGERS = { thumb: 1, index: 2, middle: 3, ring: 4, pinky: 5 };
 const RADIUS = { thumb: .85, index: .68, middle: .7, ring: .66, pinky: .58 };
 
@@ -56,6 +66,7 @@ export class Hand {
       for (let i = 0; i < n; i++) { pos[i * 3] *= -1; nor[i * 3] *= -1; }
       for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t; }
     }
+    widenWrist(data, pos, m);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
@@ -142,8 +153,18 @@ export class Hand {
     f.b[2].quaternion.setFromAxisAngle(f.axis, th * f.couple);
   }
 
+  /** Fingerkuppe (relativ zum Handgelenk) für eine freie Haltung: Beugung am Grund- und Mittelgelenk, Spreizung zur Seite */
+  curl(name, base, mid, spread, out) {
+    const f = this.f[name];
+    _q2.setFromAxisAngle(f.axis, mid); _q3.setFromAxisAngle(f.axis, mid * (1 + f.couple));
+    out.copy(f.l2).applyQuaternion(_q2).add(_c.copy(f.l3).applyQuaternion(_q3)).add(f.l1).applyQuaternion(_q2.setFromAxisAngle(f.axis, base));
+    out.add(f.b[0].head).sub(this.B.wrist.head).applyQuaternion(this.restInv); // ab hier: X rechts, Y Handrücken, Z zum Arm
+    const r = _t.copy(f.b[0].head).sub(this.B.wrist.head).applyQuaternion(this.restInv);
+    return out.sub(r).applyAxisAngle(_y, spread * this.side).add(r);
+  }
+
   /** Ruheposition einer Fingerkuppe relativ zur Hand (für Kalibrierung) */
   restTip(name) { return this.f[name].tip.clone().sub(this.B.wrist.head).applyQuaternion(this.restInv); }
 }
-const _a = V(), _b = V(), _c = V(), _p = V(), _t = V();
+const _a = V(), _b = V(), _c = V(), _p = V(), _t = V(), _y = V(0, 1, 0);
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _qi = new THREE.Quaternion();
