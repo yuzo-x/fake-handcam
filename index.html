@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake Handcam: 3D hands for OBS</title>
+<meta name="description" content="3D hands that press the keys you press. Add it to OBS as a browser source. Free preview for Windows and Linux.">
+<meta property="og:title" content="Fake Handcam"><meta property="og:description" content="3D hands that press the keys you press. For OBS on Windows and Linux."><meta property="og:image" content="https://yuzo-x.github.io/fake-handcam/img/galaxy.jpg">
+<meta name="theme-color" content="#0d0c12">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="wrap top"><a class="brand" href="#"><img src="icon.svg" alt="" width="30" height="30">Fake Handcam</a>
+  <nav><a href="#setup">Setup</a><a href="#questions">Questions</a><a href="#download">Download</a></nav></header>
+
+<main>
+<div class="wrap hero">
+  <h1>A handcam without the camera.</h1>
+  <div class="pitch"><p>3D hands press the keys you press and move the mouse you move, live in OBS.</p>
+    <div class="get"><a class="btn main" data-os="windows" href="https://github.com/yuzo-x/fake-handcam/releases/latest/download/Fake-Handcam-Windows.zip" download>Download for Windows</a><a class="btn" data-os="linux" href="https://github.com/yuzo-x/fake-handcam/releases/latest/download/Fake-Handcam-Linux.tar.gz" download>Download for Linux</a></div></div>
+</div>
+
+<section class="wrap" aria-label="Sets">
+  <div id="stage"><img id="shot" src="img/galaxy.jpg" width="1380" height="500" alt="Two 3D hands on a purple keyboard and mouse over a galaxy mousepad"><button id="try" class="btn">Try it with your keyboard</button><p id="live" role="status"></p></div>
+  <div class="bar"><div id="packs" role="group" aria-label="Packs"></div><p id="count"></p></div>
+  <div id="sets" role="group" aria-label="Sets in this pack"></div>
+</section>
+
+<section class="wrap facts">
+  <div><h2>Every key has its finger</h2><p>All 83 keys are mapped. Type on the right half and the right hand leaves the mouse to reach over.</p></div>
+  <div><h2>Your colors, your skin tone</h2><p>Six skin tones for everyone. With any pack you can also recolor keycaps, case and mouse.</p></div>
+  <div><h2>Your typing stays private</h2><p>While you chat, the hands press random keys. Press F10 to pause them before you type a password.</p></div>
+</section>
+
+<section class="wrap" id="setup"><h2 class="big">Set up in three steps</h2>
+  <ol class="steps"><li><h3>Open the app</h3><p>Windows: unzip the folder and start Fake Handcam. Linux: unpack it and run <code>./install.sh</code>.</p></li>
+  <li><h3>Add it to OBS</h3><p>Copy the link from the app into a new Browser source, 1380 wide and 500 high.</p></li>
+  <li><h3>Pick your set</h3><p>The free version has one basic set and shows PREVIEW in the picture. Unlock packs inside the app.</p></li></ol></section>
+
+<section class="wrap" id="download"><h2 class="big">Download</h2>
+  <div class="cards">
+    <article><h3>Windows</h3><p>Windows 10 or 11, 64-bit. Everything is included.</p><a class="btn main" href="https://github.com/yuzo-x/fake-handcam/releases/latest/download/Fake-Handcam-Windows.zip" download>Download for Windows</a><p class="meta">ZIP, 166 MB</p>
+      <p class="note">Windows may show a blue warning because the app isn’t signed yet. Choose “More info”, then “Run anyway”.</p><details><summary>Checksum</summary><code>SHA-256: 5686a4313860fc7ec4f4437e73b54faab2ae2bfb003cae8e566c4e8dbf36bb5a</code></details></article>
+    <article><h3>Linux</h3><p>Needs Electron and Python 3 from your distribution.</p><a class="btn main" href="https://github.com/yuzo-x/fake-handcam/releases/latest/download/Fake-Handcam-Linux.tar.gz" download>Download for Linux</a><p class="meta">tar.gz, 4 MB</p>
+      <p class="note">On Arch: <code>sudo pacman -S electron python</code>. The app asks for your password once so it can read your keyboard and mouse.</p><details><summary>Checksum</summary><code>SHA-256: 777953a725942a6dc320f7886173cb34b51febe89ed45eb4ee039230a8dabc22</code></details></article>
+  </div></section>
+
+<section class="wrap" id="questions"><h2 class="big">Questions</h2>
+  <details><summary>Does it send my keystrokes anywhere?</summary><p>No. Your inputs stay on your PC and nothing is saved. When you unlock a pack, the app sends only your key and an anonymous PC code.</p></details>
+  <details><summary>Does it touch my game?</summary><p>No. It reads your keyboard and mouse and draws the hands in its own picture. It doesn’t change the game or press anything for you.</p></details>
+  <details><summary>Can I use a pack on two PCs?</summary><p>No, a key works on one PC.</p></details>
+  <details><summary>Which keyboard does it show?</summary><p>A compact 75% keyboard with German keycaps. Keys are matched by position, so it follows your hands on other layouts too.</p></details>
+  <details><summary>Can I use it as proof in a speedrun or tournament?</summary><p>No. The hands are computer graphics and don’t prove how you play. Use a real camera for that.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>Fake Handcam</p><p>Hand model by MakeHuman (CC0). Rendered with three.js (MIT).</p></footer>
+<script id="data" type="application/json">[{"id": "clean", "name": "Clean", "sets": [["schwarz", "Black"], ["weiss", "White"], ["carbon", "Carbon"], ["mono", "Mono"], ["nordic", "Nordic"], ["denim", "Denim"]]}, {"id": "neon", "name": "Neon", "sets": [["galaxy", "Galaxy"], ["aurora", "Aurora"], ["laser", "Laser"], ["rgb", "RGB"], ["terminal", "Terminal"], ["sunset", "Sunset"]]}, {"id": "nature", "name": "Nature", "sets": [["sakura", "Sakura"], ["ocean", "Ocean"], ["indigo", "Indigo"], ["fuji", "Fuji"], ["koi", "Koi Pond"], ["jungle", "Jungle"], ["matcha", "Matcha"], ["frost", "Frost"]]}, {"id": "cute", "name": "Cute", "sets": [["dream", "Dreamy"], ["bubblegum", "Bubblegum"], ["cats", "Kitty"], ["groovy", "Groovy"], ["memphis", "Memphis"]]}, {"id": "gaming", "name": "Gaming", "sets": [["blocks", "Blocks"], ["abyss", "Void"], ["cyber", "Cyber"], ["lava", "Lava"], ["crimson", "Crimson"], ["camo", "Camo"], ["arctic", "Arctic Camo"], ["racing", "Racing"]]}, {"id": "luxe", "name": "Luxe", "sets": [["onyx", "Onyx & Gold"], ["marble", "Marble"], ["honey", "Honey"], ["coffee", "Coffee"], ["retro", "Retro"]]}]</script>
+<script src="site.js"></script>
+</body></html>
